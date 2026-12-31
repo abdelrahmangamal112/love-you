@@ -101,19 +101,24 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     100
   );
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+  const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.75));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.32;
   container.appendChild(renderer.domElement);
 
   // Lights
-  const ambient = new THREE.AmbientLight(0xffe9dc, 0.72);
+  const ambient = new THREE.AmbientLight(0xffe9dc, 1.05);
   scene.add(ambient);
 
-  const hemi = new THREE.HemisphereLight(0xfff1e0, 0x3b1024, 0.55);
+  const hemi = new THREE.HemisphereLight(0xfff5ea, 0x6b2848, 1.15);
   scene.add(hemi);
+
+  const frontDir = new THREE.DirectionalLight(0xfff6eb, 1.25);
+  frontDir.position.set(2, 6, 12);
+  scene.add(frontDir);
 
   // Materials
   const floorMat = new THREE.MeshStandardMaterial({
@@ -185,9 +190,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     lightBar.position.set(0, 4.98, z);
     scene.add(lightBar);
 
-    const pt = new THREE.PointLight(0xffdfb0, 0.65, 13);
-    pt.position.set(0, 4.4, z);
-    scene.add(pt);
+
   }
 
   // ---------------------------------------------------------------------------
@@ -312,7 +315,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   });
 
   // Floating Golden Dust Motes
-  const dustCount = 120;
+  const dustCount = 60;
   const dustGeo = new THREE.BufferGeometry();
   const dustPos = new Float32Array(dustCount * 3);
   for (let i = 0; i < dustCount; i++) {
@@ -327,9 +330,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   );
   scene.add(dustPoints);
 
-  const finaleLight = new THREE.PointLight(0xffb8d0, 1.4, 18);
-  finaleLight.position.set(0, 4.2, -24);
-  scene.add(finaleLight);
+  
 
   // ---------------------------------------------------------------------------
   // 4. Framed Photos Along Hallway Walls (10 Hallway + 1 Featured Engagement)
@@ -345,9 +346,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
       // Featured Engagement Photo straight ahead on the Finale Room back wall!
       group.position.set(-3.6, 2.75, -29.75);
       group.rotation.y = 0;
-      const spot = new THREE.PointLight(0xffe0a3, 1.6, 10);
-      spot.position.set(-3.6, 4.4, -27.5);
-      scene.add(spot);
+      
     } else {
       const isLeft = idx % 2 === 0;
       const slot = Math.floor(idx / 2);
@@ -715,7 +714,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   joyZone.addEventListener("pointercancel", resetJoy);
 
   // Realistic soft marble footstep sound & warm moving gallery light
-  const playerLight = new THREE.PointLight(0xfff1d6, 0.9, 10);
+  const playerLight = new THREE.PointLight(0xfff6ea, 1.4, 12);
   playerLight.position.set(0, 2.8, 14.5);
   scene.add(playerLight);
 
@@ -1001,7 +1000,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     if (mag > 0.08) {
       // Gently swing camera behind them once they start walking
       camYaw *= 0.96;
-      const speed = 4.6 * dt;
+      const speed = 5.8 * dt;
       const nx = moveX / Math.max(mag, 1);
       const nz = moveZ / Math.max(mag, 1);
       couple.position.x += nx * speed;
@@ -1124,7 +1123,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
     // Gentle golden dust drift & moving gallery light
     dustPoints.position.y = Math.sin(elapsed * 0.6) * 0.12;
-    playerLight.position.set(couple.position.x, 2.8, couple.position.z);
+    playerLight.position.set(couple.position.x, 2.1, couple.position.z + 1.6);
 
     // Sync subtle marble footsteps with walking phase
     const stepHalf = Math.floor(walkPhase / Math.PI);
