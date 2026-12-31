@@ -158,16 +158,18 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   });
 
   // Floor (Hallway + Finale Room)
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 52), floorMat);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(36, 52), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, 0, -6);
   floor.receiveShadow = true;
+  const markSurfaces = [floor];
   scene.add(floor);
 
   // Ceiling
-  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(18, 52), darkCeilingMat);
+  const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(36, 52), darkCeilingMat);
   ceiling.rotation.x = Math.PI / 2;
   ceiling.position.set(0, 5.2, -6);
+  markSurfaces.push(ceiling);
   scene.add(ceiling);
 
   // Hallway Walls (z = 18 down to z = -18, x = -5 and +5)
@@ -176,23 +178,41 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
     mesh.position.set(x, y, z);
     mesh.receiveShadow = true;
     scene.add(mesh);
+    markSurfaces.push(mesh);
     return mesh;
   }
 
-  // Left & Right Hallway Walls
-  addWall(0.3, 5.2, 36, -5, 2.6, 0, wallMat);
-  addWall(0.3, 5.2, 36, 5, 2.6, 0, wallMat);
-  // Entrance back wall behind player
+  // Left & Right Hallway Walls (split with 4.4m archways at z = -3.2 .. +1.2 into Side Rooms!)
+  addWall(0.3, 5.2, 16.8, -5, 2.6, 9.6, wallMat);
+  addWall(0.3, 5.2, 16.8, 5, 2.6, 9.6, wallMat);
+  addWall(0.3, 5.2, 14.8, -5, 2.6, -10.6, wallMat);
+  addWall(0.3, 5.2, 14.8, 5, 2.6, -10.6, wallMat);
+  addWall(0.26, 1.3, 4.38, -5, 4.55, -1.0, plumMat);
+  addWall(0.26, 1.3, 4.38, 5, 4.55, -1.0, plumMat);
   addWall(10.3, 5.2, 0.3, 0, 2.6, 18, plumMat);
 
-  // Gold baseboards along hallway
-  addWall(0.36, 0.22, 36, -4.98, 0.11, 0, goldMat);
-  addWall(0.36, 0.22, 36, 4.98, 0.11, 0, goldMat);
+  // Left Museum Room (x = -16 .. -5.16, z = -7 .. +5 — zero overlap with hallway wall!)
+  addWall(0.3, 5.2, 12.3, -16, 2.6, -1.0, wallMat);
+  addWall(10.84, 5.2, 0.3, -10.58, 2.6, 5.0, plumMat);
+  addWall(10.84, 5.2, 0.3, -10.58, 2.6, -7.0, plumMat);
+  addWall(0.36, 0.22, 12.3, -15.95, 0.11, -1.0, goldMat);
 
-  // Plum pilasters & ceiling gold beams (evenly framing 5 photo bays)
-  for (const z of [16, 9.5, 3, -3.5, -10, -16.5]) {
-    addWall(0.45, 5.2, 0.6, -4.85, 2.6, z, plumMat);
-    addWall(0.45, 5.2, 0.6, 4.85, 2.6, z, plumMat);
+  // Right Museum Room (x = +5.16 .. +16, z = -7 .. +5 — zero overlap with hallway wall!)
+  addWall(0.3, 5.2, 12.3, 16, 2.6, -1.0, wallMat);
+  addWall(10.84, 5.2, 0.3, 10.58, 2.6, 5.0, plumMat);
+  addWall(10.84, 5.2, 0.3, 10.58, 2.6, -7.0, plumMat);
+  addWall(0.36, 0.22, 12.3, 15.95, 0.11, -1.0, goldMat);
+
+  // Gold baseboards along hallway segments
+  addWall(0.36, 0.22, 16.8, -4.98, 0.11, 9.6, goldMat);
+  addWall(0.36, 0.22, 16.8, 4.98, 0.11, 9.6, goldMat);
+  addWall(0.36, 0.22, 14.8, -4.98, 0.11, -10.6, goldMat);
+  addWall(0.36, 0.22, 14.8, 4.98, 0.11, -10.6, goldMat);
+
+  // Plum pilasters & ceiling gold beams (cleanly offset from walls & doorways so zero z-fighting)
+  for (const z of [16, 9.5, 3, -4.2, -10, -16.5]) {
+    addWall(0.24, 5.2, 0.5, -4.72, 2.6, z, plumMat);
+    addWall(0.24, 5.2, 0.5, 4.72, 2.6, z, plumMat);
     addWall(10.2, 0.18, 0.35, 0, 5.1, z, goldMat);
 
     // Warm overhead light strip
@@ -349,25 +369,30 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   // 4. Framed Photos Along Hallway Walls (10 Hallway + 1 Featured Engagement)
   // ---------------------------------------------------------------------------
   const texLoader = new THREE.TextureLoader();
-  const photoZPositions = [12.75, 6.25, -0.25, -6.75, -13.25];
+  const museumSlots = [
+    { x: -4.82, y: 2.35, z: 12.75, ry: Math.PI / 2 },   // Hall Left 1
+    { x: 4.82,  y: 2.35, z: 12.75, ry: -Math.PI / 2 },  // Hall Right 1
+    { x: -4.82, y: 2.35, z: 6.25,  ry: Math.PI / 2 },   // Hall Left 2
+    { x: 4.82,  y: 2.35, z: 6.25,  ry: -Math.PI / 2 },  // Hall Right 2
+    { x: -15.8, y: 2.35, z: -1.0,  ry: Math.PI / 2 },   // Left Room Back Wall
+    { x: -10.5, y: 2.35, z: -6.8,  ry: 0 },             // Left Room North Wall
+    { x: 15.8,  y: 2.35, z: -1.0,  ry: -Math.PI / 2 },  // Right Room Back Wall
+    { x: 10.5,  y: 2.35, z: -6.8,  ry: 0 },             // Right Room North Wall
+    { x: -4.82, y: 2.35, z: -13.25, ry: Math.PI / 2 },  // Hall Left 3
+    { x: 4.82,  y: 2.35, z: -13.25, ry: -Math.PI / 2 }  // Hall Right 3
+  ];
   const photoMeshes = [];
 
   CFG.photos.forEach((item, idx) => {
     const group = new THREE.Group();
 
     if (item.featured) {
-      // Featured Engagement Photo straight ahead on the Finale Room back wall!
       group.position.set(-3.6, 2.75, -29.75);
       group.rotation.y = 0;
-      
     } else {
-      const isLeft = idx % 2 === 0;
-      const slot = Math.floor(idx / 2);
-      const zPos = photoZPositions[slot];
-      const xPos = isLeft ? -4.82 : 4.82;
-      const rotY = isLeft ? Math.PI / 2 : -Math.PI / 2;
-      group.position.set(xPos, 2.35, zPos);
-      group.rotation.y = rotY;
+      const sl = museumSlots[idx % museumSlots.length];
+      group.position.set(sl.x, sl.y, sl.z);
+      group.rotation.y = sl.ry;
     }
 
     const frameMesh = new THREE.Mesh(new THREE.BoxGeometry(2.5, 2.5, 0.08), goldMat);
@@ -568,6 +593,91 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
   scene.add(tableGroup);
 
+  // Room 1 & Room 2 Letter Tables
+  const roomLetterTargets = [];
+  function makeRoomLetterTable(x, z, rotY, kicker, title, body, signOff) {
+    const tg = new THREE.Group();
+    tg.position.set(x, 0, z);
+    tg.rotation.y = rotY;
+
+    const tb = new THREE.Mesh(
+      new THREE.BoxGeometry(1.7, 0.9, 0.95),
+      new THREE.MeshStandardMaterial({ color: 0xf9f3ea, roughness: 0.5 })
+    );
+    tb.position.y = 0.45;
+    tg.add(tb);
+
+    const tt = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.07, 1.05), goldMat);
+    tt.position.y = 0.93;
+    tg.add(tt);
+
+    const env = new THREE.Mesh(
+      new THREE.BoxGeometry(0.68, 0.04, 0.48),
+      new THREE.MeshStandardMaterial({ color: 0xfffaf0, roughness: 0.4 })
+    );
+    env.position.set(0, 0.99, 0.04);
+    env.userData = { type: "roomLetter", kicker, title, body, signOff };
+    tg.add(env);
+
+    const seal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.075, 0.03, 16),
+      new THREE.MeshStandardMaterial({ color: 0xd81b60, roughness: 0.3 })
+    );
+    seal.position.set(0, 1.015, 0.04);
+    seal.userData = { type: "roomLetter", kicker, title, body, signOff };
+    tg.add(seal);
+
+    const sc = document.createElement("canvas");
+    sc.width = 512;
+    sc.height = 256;
+    const ctx2 = sc.getContext("2d");
+    ctx2.fillStyle = "#160810";
+    ctx2.fillRect(0, 0, 512, 256);
+    ctx2.strokeStyle = "#d4af37";
+    ctx2.lineWidth = 8;
+    ctx2.strokeRect(4, 4, 504, 248);
+    ctx2.fillStyle = "#d4af37";
+    ctx2.font = "bold 20px sans-serif";
+    ctx2.textAlign = "center";
+    ctx2.fillText(kicker, 256, 72);
+    ctx2.fillStyle = "#ffffff";
+    ctx2.font = "bold 38px Georgia, serif";
+    ctx2.fillText(title, 256, 138);
+    ctx2.fillStyle = "#ff85a2";
+    ctx2.font = "26px sans-serif";
+    ctx2.fillText("♡  Tap to read  ♡", 256, 198);
+
+    const stex = new THREE.CanvasTexture(sc);
+    stex.colorSpace = THREE.SRGBColorSpace;
+    const smesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.9, 0.95),
+      new THREE.MeshBasicMaterial({ map: stex })
+    );
+    smesh.position.set(0, 1.85, -0.15);
+    smesh.userData = { type: "roomLetter", kicker, title, body, signOff };
+    tg.add(smesh);
+
+    scene.add(tg);
+    roomLetterTargets.push(env, seal, smesh);
+  }
+
+  makeRoomLetterTable(
+    -10.5, 4.1, Math.PI,
+    "SINCE OCTOBER 12, 2019",
+    "Where We Started",
+    "Rana,\n\nFrom the very first day we met on October 12, 2019, you became my favorite person in the whole world. Every laugh, every memory, and every year since then has only made me love you more.\n\nLook around this room — every frame holds a piece of our story. ❤️",
+    "With all my love, Abdelrahman ✨"
+  );
+
+  makeRoomLetterTable(
+    10.5, 4.1, Math.PI,
+    "AUGUST 6, 2026",
+    "Our Engagement",
+    "My beautiful fiancée Rana,\n\nAugust 6, 2026 was one of the happiest days of my life. Seeing you smiling with your white bouquet felt like a dream come true.\n\nHere is to 2027 and every single year after it, hand in hand forever. 💍❤️",
+    "Forever yours, Abdelrahman ✨"
+  );
+
+
   // ---------------------------------------------------------------------------
   // 6. Exact Pixar Characters (Separated Front & Walking Sprites)
   // ---------------------------------------------------------------------------
@@ -661,6 +771,177 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   couple.add(ranaChar, abdoChar);
   couple.position.set(0, 0, 14.5);
   scene.add(couple);
+
+
+  // ---------------------------------------------------------------------------
+  // 6b. 3D Weapons & Levels (Lv.1 Heart Pistol, Lv.2 Triple Shotgun, Lv.3 Golden Bazooka)
+  // ---------------------------------------------------------------------------
+  const WEAPONS = [
+    { level: 1, name: "💖 Lv.1 Pistol", color: 0xff4b7d, ringColor: 0xff4b7d, spread: [0], speed: 18, markSize: 0.5, scale: 1.0 },
+    { level: 2, name: "💘 Lv.2 Triple", color: 0xd81b60, ringColor: 0xff85a2, spread: [-0.16, 0, 0.16], speed: 21, markSize: 0.62, scale: 1.25 },
+    { level: 3, name: "🌈 Lv.3 Bazooka", color: 0xffc107, ringColor: 0xffd700, spread: [-0.22, -0.08, 0.08, 0.22], speed: 24, markSize: 0.95, scale: 1.5 }
+  ];
+
+  function buildWeaponMesh(level) {
+    const cfg = WEAPONS[level - 1];
+    const g = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.3, metalness: level === 3 ? 0.65 : 0.25 });
+    const gripMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.28, metalness: 0.75 });
+    const bLen = level === 1 ? 0.36 : level === 2 ? 0.52 : 0.68;
+    const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.11 * cfg.scale, 0.12 * cfg.scale, bLen), bodyMat);
+    barrel.position.set(0, 0.14, -bLen * 0.2);
+    const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.06 * cfg.scale, 0.06 * cfg.scale, 0.08, 12), gripMat);
+    tip.rotation.x = Math.PI / 2;
+    tip.position.set(0, 0.14, -bLen * 0.72);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.09), gripMat);
+    handle.position.set(0, 0.04, 0.05);
+    handle.rotation.x = 0.25;
+    const emblem = new THREE.Mesh(new THREE.SphereGeometry(0.06 * cfg.scale, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffe39f }));
+    emblem.position.set(0, 0.22 + (level - 1) * 0.03, -0.04);
+    g.add(barrel, tip, handle, emblem);
+    return g;
+  }
+
+  const weaponPickups = [
+    { level: 1, x: 1.5, z: 11.2, picked: false },
+    { level: 2, x: -11.0, z: -1.0, picked: false },
+    { level: 3, x: 11.0, z: -1.0, picked: false }
+  ].map((wp) => {
+    const fg = new THREE.Group();
+    const mesh = buildWeaponMesh(wp.level);
+    fg.add(mesh);
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.35, 0.43, 24),
+      new THREE.MeshBasicMaterial({ color: WEAPONS[wp.level - 1].ringColor, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.02;
+    fg.add(ring);
+    fg.position.set(wp.x, 0.04, wp.z);
+    scene.add(fg);
+    return { ...wp, group: fg, mesh };
+  });
+
+  // In-hand weapon models (one per level)
+  const handWeapons = [1, 2, 3].map((lvl) => {
+    const hm = buildWeaponMesh(lvl);
+    hm.position.set(0.68, 0.96, -0.22);
+    hm.visible = false;
+    couple.add(hm);
+    return hm;
+  });
+
+  let maxUnlockedLevel = 0;
+  let activeLevel = 0;
+  let hasHeartGun = false;
+  const shootBtn = document.getElementById("btn-shoot");
+  const weaponBtn = document.getElementById("btn-weapon");
+
+  function equipWeapon(lvl) {
+    if (lvl < 1 || lvl > maxUnlockedLevel) return;
+    activeLevel = lvl;
+    hasHeartGun = true;
+    handWeapons.forEach((m, i) => (m.visible = i === lvl - 1));
+    shootBtn.style.display = "inline-block";
+    weaponBtn.style.display = "inline-block";
+    weaponBtn.textContent = WEAPONS[lvl - 1].name;
+  }
+
+  weaponBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (maxUnlockedLevel > 0) {
+      const next = (activeLevel % maxUnlockedLevel) + 1;
+      equipWeapon(next);
+      playSoftNote(659.25 + next * 110);
+    }
+  });
+
+  // Crisp Heart Mark Decal Texture
+  const heartMarkCanvas = document.createElement("canvas");
+  heartMarkCanvas.width = 128;
+  heartMarkCanvas.height = 128;
+  const hCtx = heartMarkCanvas.getContext("2d");
+  hCtx.fillStyle = "#ff2e6e";
+  hCtx.beginPath();
+  hCtx.moveTo(64, 106);
+  hCtx.bezierCurveTo(18, 76, 10, 42, 34, 24);
+  hCtx.bezierCurveTo(48, 14, 60, 22, 64, 34);
+  hCtx.bezierCurveTo(68, 22, 80, 14, 94, 24);
+  hCtx.bezierCurveTo(118, 42, 110, 76, 64, 106);
+  hCtx.fill();
+  const heartMarkTex = new THREE.CanvasTexture(heartMarkCanvas);
+  heartMarkTex.colorSpace = THREE.SRGBColorSpace;
+  const heartMarkMat = new THREE.MeshBasicMaterial({
+    map: heartMarkTex,
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    side: THREE.DoubleSide
+  });
+
+  const heartProjectiles = [];
+  const heartRay = new THREE.Raycaster();
+
+  function playPew() {
+    if (!audioCtx || !musicEnabled) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(720, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.11);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.13);
+  }
+
+  function shootHeart() {
+    if (!hasHeartGun || activeLevel === 0) return;
+    const cfg = WEAPONS[activeLevel - 1];
+    playPew();
+    const baseYaw = couple.rotation.y;
+    const origin = new THREE.Vector3();
+    handWeapons[activeLevel - 1].getWorldPosition(origin);
+
+    cfg.spread.forEach((offset) => {
+      const yaw = baseYaw + offset;
+      const dir = new THREE.Vector3(-Math.sin(yaw), 0.02, -Math.cos(yaw)).normalize();
+      const pos = origin.clone().addScaledVector(dir, 0.28);
+      const sz = 0.28 * cfg.scale;
+      const proj = new THREE.Mesh(
+        new THREE.PlaneGeometry(sz, sz),
+        new THREE.MeshBasicMaterial({
+          map: heartMarkTex,
+          color: activeLevel === 3 ? 0xffd700 : 0xffffff,
+          transparent: true,
+          side: THREE.DoubleSide
+        })
+      );
+      proj.position.copy(pos);
+      proj.lookAt(pos.clone().add(dir));
+      scene.add(proj);
+      heartProjectiles.push({
+        mesh: proj,
+        dir,
+        speed: cfg.speed,
+        markSize: cfg.markSize,
+        isBazooka: activeLevel === 3,
+        life: 2.2
+      });
+    });
+  }
+
+  shootBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    shootHeart();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyF") shootHeart();
+  });
 
   // ---------------------------------------------------------------------------
   // 7. Movement Controls (Keyboard + Virtual Joystick)
@@ -875,11 +1156,17 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
   const openScreenModal = () => screenModal.classList.add("open");
   const closeScreenModal = () => screenModal.classList.remove("open");
-  const openLetterModal = () => letterModal.classList.add("open");
+  const openLetterModal = (custom) => {
+    document.getElementById("letter-kicker").textContent = custom ? custom.kicker : CFG.letterHeader;
+    document.getElementById("letter-title").textContent = custom ? custom.title : CFG.letterTitle;
+    document.getElementById("letter-body").textContent = custom ? custom.body : CFG.letterBody;
+    document.getElementById("letter-sign").textContent = custom ? custom.signOff : CFG.letterSignOff;
+    letterModal.classList.add("open");
+  };
   const closeLetterModal = () => letterModal.classList.remove("open");
 
   screenChip.addEventListener("click", openScreenModal);
-  letterChip.addEventListener("click", openLetterModal);
+  letterChip.addEventListener("click", () => openLetterModal(null));
   document.getElementById("close-screen-modal").addEventListener("click", closeScreenModal);
   document.getElementById("close-letter-modal").addEventListener("click", closeLetterModal);
 
@@ -895,12 +1182,14 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
       envMesh,
       sealMesh,
       signMesh,
+      ...roomLetterTargets,
       ...photoMeshes
     ]);
     if (hits.length > 0) {
       const obj = hits[0].object;
       if (obj.userData.type === "screen") openScreenModal();
-      else if (obj.userData.type === "letter") openLetterModal();
+      else if (obj.userData.type === "letter") openLetterModal(null);
+      else if (obj.userData.type === "roomLetter") openLetterModal(obj.userData);
       else if (obj.userData.type === "photo") {
         if (!heldPhotoObj) holdPhoto(obj);
         else putBackPhoto();
@@ -1020,10 +1309,19 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
       const prevX = couple.position.x - nx * speed;
       const prevZ = couple.position.z - nz * speed;
-      // Clamp within hallway or finale room
-      const maxW = couple.position.z < -18 ? 6.5 : 4.45;
-      couple.position.x = THREE.MathUtils.clamp(couple.position.x, -maxW, maxW);
-      couple.position.z = THREE.MathUtils.clamp(couple.position.z, -27.5, 16.5);
+      // Walkable bounds across Main Hallway, Left Room, Right Room, and Finale Room
+      if (Math.abs(couple.position.x) > 4.6) {
+        couple.position.x = THREE.MathUtils.clamp(couple.position.x, -15.2, 15.2);
+        couple.position.z = THREE.MathUtils.clamp(couple.position.z, -6.2, 4.2);
+      } else if (couple.position.z < -18) {
+        couple.position.x = THREE.MathUtils.clamp(couple.position.x, -6.5, 6.5);
+        couple.position.z = THREE.MathUtils.clamp(couple.position.z, -27.5, 16.5);
+      } else {
+        const inArchway = couple.position.z >= -2.8 && couple.position.z <= 0.8;
+        const maxW = inArchway ? 15.2 : 4.45;
+        couple.position.x = THREE.MathUtils.clamp(couple.position.x, -maxW, maxW);
+        couple.position.z = THREE.MathUtils.clamp(couple.position.z, -27.5, 16.5);
+      }
       camera.position.x += couple.position.x - prevX;
       camera.position.z += couple.position.z - prevZ;
 
@@ -1129,6 +1427,53 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
         k.group.position.z += k.dirZ * dt * 0.65;
       }
     });
+
+    // Weapon pickups (Lv.1, Lv.2, Lv.3)
+    weaponPickups.forEach((wp) => {
+      if (wp.picked) return;
+      wp.mesh.rotation.y += dt * 1.6;
+      wp.mesh.position.y = 0.08 + Math.sin(elapsed * 3 + wp.level) * 0.04;
+      const d = Math.hypot(couple.position.x - wp.group.position.x, couple.position.z - wp.group.position.z);
+      if (d < 1.25) {
+        wp.picked = true;
+        wp.group.visible = false;
+        maxUnlockedLevel = Math.max(maxUnlockedLevel, wp.level);
+        equipWeapon(wp.level);
+        captionBar.textContent = `Unlocked ${WEAPONS[wp.level - 1].name}! Tap 💖 or F`;
+        captionBar.classList.add("visible");
+        setTimeout(() => captionBar.classList.remove("visible"), 2600);
+        playSoftNote(783.99 + wp.level * 110);
+      }
+    });
+
+    for (let i = heartProjectiles.length - 1; i >= 0; i--) {
+      const p = heartProjectiles[i];
+      const stepDist = p.speed * dt;
+      heartRay.set(p.mesh.position, p.dir);
+      heartRay.far = stepDist + 0.15;
+      const hits = heartRay.intersectObjects(markSurfaces);
+      if (hits.length > 0) {
+        const hit = hits[0];
+        const normal = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
+        const sz = p.markSize + Math.random() * 0.18;
+        const mark = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), heartMarkMat);
+        mark.position.copy(hit.point).addScaledVector(normal, 0.015);
+        mark.lookAt(hit.point.clone().add(normal));
+        mark.rotateZ((Math.random() - 0.5) * 0.35);
+        scene.add(mark);
+
+        scene.remove(p.mesh);
+        heartProjectiles.splice(i, 1);
+      } else {
+        p.mesh.position.addScaledVector(p.dir, stepDist);
+        p.mesh.lookAt(camera.position);
+        p.life -= dt;
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          heartProjectiles.splice(i, 1);
+        }
+      }
+    }
 
     // Gentle golden dust drift & moving gallery light
     dustPoints.position.y = Math.sin(elapsed * 0.6) * 0.12;
