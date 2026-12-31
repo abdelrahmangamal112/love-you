@@ -101,10 +101,9 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     100
   );
 
-  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
-  const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.32;
   container.appendChild(renderer.domElement);
@@ -961,8 +960,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     }
   }
 
-  // Camera orbit drag (so you can spin around to see your faces & outfits!)
-  let camYaw = 0.55; // Start at a 3/4 angle showing their faces & outfits
+  // Fast, smooth camera orbit drag (easy to look left/right at side photos on phone)
+  let camYaw = 0.45;
   let isDragging = false;
   let lastDragX = 0;
   renderer.domElement.addEventListener("pointerdown", (e) => {
@@ -973,9 +972,10 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     if (!isDragging) return;
     const dx = e.clientX - lastDragX;
     lastDragX = e.clientX;
-    camYaw -= dx * 0.007;
+    camYaw -= dx * 0.018;
   });
   window.addEventListener("pointerup", () => (isDragging = false));
+  window.addEventListener("pointercancel", () => (isDragging = false));
 
   // ---------------------------------------------------------------------------
   // 10. Main Animation Loop
@@ -998,8 +998,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
     const mag = Math.hypot(moveX, moveZ);
     if (mag > 0.08) {
-      // Gently swing camera behind them once they start walking
-      camYaw *= 0.96;
+
       const speed = 5.8 * dt;
       const nx = moveX / Math.max(mag, 1);
       const nz = moveZ / Math.max(mag, 1);
