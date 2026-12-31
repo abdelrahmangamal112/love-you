@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 (() => {
   const CFG = window.GALLERY_CONFIG;
@@ -107,6 +108,18 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.32;
   container.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.minDistance = 2.5;
+  controls.maxDistance = 8.5;
+  controls.maxPolarAngle = Math.PI * 0.48;
+  controls.minPolarAngle = 0.25;
+  camera.position.set(0, 2.5, 20.1);
+  controls.target.set(0, 1.35, 14.5);
+  controls.update();
 
   // Lights
   const ambient = new THREE.AmbientLight(0xffe9dc, 1.05);
@@ -736,8 +749,13 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
   // Jump to Surprise button
   document.getElementById("jump-end-btn").addEventListener("click", () => {
+    const dx = 0 - couple.position.x;
+    const dz = -21.5 - couple.position.z;
     couple.position.set(0, 0, -21.5);
     couple.rotation.y = 0;
+    camera.position.x += dx;
+    camera.position.z += dz;
+    controls.target.set(0, 1.35, -21.5);
   });
 
   // ---------------------------------------------------------------------------
@@ -960,22 +978,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     }
   }
 
-  // Straight camera behind couple; swipe only pans look left or right (clamped)
-  let lookYaw = 0;
-  let isDragging = false;
-  let lastDragX = 0;
-  renderer.domElement.addEventListener("pointerdown", (e) => {
-    isDragging = true;
-    lastDragX = e.clientX;
-  });
-  window.addEventListener("pointermove", (e) => {
-    if (!isDragging) return;
-    const dx = e.clientX - lastDragX;
-    lastDragX = e.clientX;
-    lookYaw = THREE.MathUtils.clamp(lookYaw + dx * 0.008, -1.25, 1.25);
-  });
-  window.addEventListener("pointerup", () => (isDragging = false));
-  window.addEventListener("pointercancel", () => (isDragging = false));
+
 
   // ---------------------------------------------------------------------------
   // 10. Main Animation Loop
@@ -1005,10 +1008,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
       couple.position.x += nx * speed;
       couple.position.z += nz * speed;
 
+      const prevX = couple.position.x - nx * speed;
+      const prevZ = couple.position.z - nz * speed;
       // Clamp within hallway or finale room
       const maxW = couple.position.z < -18 ? 6.5 : 4.45;
       couple.position.x = THREE.MathUtils.clamp(couple.position.x, -maxW, maxW);
       couple.position.z = THREE.MathUtils.clamp(couple.position.z, -27.5, 16.5);
+      camera.position.x += couple.position.x - prevX;
+      camera.position.z += couple.position.z - prevZ;
 
       // Face movement direction
       const targetAngle = Math.atan2(-nx, -nz);
@@ -1075,19 +1082,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
     couple.position.y = jumpY;
 
-    // Straight camera behind couple, panning look left/right only
-    const camTargetPos = new THREE.Vector3(
-      couple.position.x * 0.6,
-      2.35,
-      couple.position.z + 5.4
-    );
-    camera.position.lerp(camTargetPos, 0.14);
-    const lookDist = 6.5;
-    camera.lookAt(
-      camera.position.x - Math.sin(lookYaw) * lookDist,
-      1.6,
-      camera.position.z - Math.cos(lookYaw) * lookDist
-    );
+    controls.target.set(couple.position.x, 1.35, couple.position.z);
+    controls.update();
 
     // Candle flicker (only if still lit)
     candles.forEach((c) => {
