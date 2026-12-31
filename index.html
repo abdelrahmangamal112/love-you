@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Abdelrahman & Rana ❤️ Happy New Year 2027</title>
+  <link rel="stylesheet" href="style.css?v=17" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-card">
+      <img src="photos/engagement.jpg" alt="Abdelrahman & Rana" class="splash-avatar" />
+      <div class="badge" id="splash-badge">✨ Happy New Year 2027 ✨</div>
+      <h1 id="splash-title">Our Little Memory Gallery</h1>
+      <p id="splash-subtitle">Walk together through our favorite moments, and open the surprise waiting at the end.</p>
+      <button class="primary-btn" id="enter-btn">Enter Together ❤️</button>
+      <div class="controls-hint">Phone: Joystick + Jump • Desktop: WASD, Space (Jump), E (Hold), R (Hang Back)</div>
+    </div>
+  </div>
+
+  <!-- Top HUD -->
+  <div id="hud">
+    <button class="hud-pill" id="music-toggle">🎵 Music: On</button>
+    <button class="hud-pill" id="jump-end-btn">✨ Go to Surprise</button>
+  </div>
+
+  <!-- Photo Caption -->
+  <div id="photo-caption-bar"></div>
+
+  <!-- Mobile Joystick & Context Action Chips -->
+  <div id="mobile-controls">
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
+    <div id="action-buttons">
+      <button class="action-chip" id="hang-photo-chip">🖼️ Hang Photo Back</button>
+      <button class="action-chip" id="hold-photo-chip">🖼️ Hold Photo</button>
+      <button class="action-chip" id="open-screen-chip">💖 Answer Question</button>
+      <button class="action-chip" id="open-letter-chip">💌 A letter for you</button>
+      <div class="move-btns">
+        <button class="move-btn" id="btn-jump" title="Jump">⬆️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive Screen Modal -->
+  <div class="modal-overlay" id="screen-modal">
+    <div class="screen-card">
+      <button class="close-x" id="close-screen-modal">×</button>
+      <div class="kitty-face" id="kitty-face">🐱</div>
+      <div class="screen-sub" id="screen-sub">NEW YEAR'S EVE 2027</div>
+      <div class="screen-question" id="screen-question">Do you love me? ❤️</div>
+      <div class="btn-row" id="screen-btn-row">
+        <button id="btn-yes">YES</button>
+        <button id="btn-no">NO</button>
+      </div>
+      <div id="continue-wrap" style="display:none; margin-top:14px;">
+        <button class="primary-btn" id="btn-continue">OPEN YOUR LETTER 💌</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hold Photo Modal (3D-like tiltable frame in hand) -->
+  <div class="modal-overlay" id="photo-modal">
+    <div class="photo-hold-card" id="photo-hold-card">
+      <div class="photo-hold-frame">
+        <img id="hold-photo-img" src="" alt="Memory" />
+      </div>
+      <div class="photo-hold-caption" id="hold-photo-caption"></div>
+      <button class="primary-btn" id="put-back-btn" style="margin-top:14px; padding:10px 24px; font-size:14px;">Put Back 🖼️</button>
+    </div>
+  </div>
+
+  <!-- Love Letter Modal -->
+  <div class="modal-overlay" id="letter-modal">
+    <div class="letter-paper">
+      <button class="close-x" id="close-letter-modal">×</button>
+      <div class="wax-seal">♥</div>
+      <div class="letter-kicker" id="letter-kicker">OPEN YOUR HEART</div>
+      <div class="letter-title" id="letter-title">A letter for you</div>
+      <div class="letter-body" id="letter-body"></div>
+      <div class="letter-sign" id="letter-sign"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="config.js?v=17"></script>
+  <script type="module" src="app.js?v=17"></script>
+</body>
+</html>
