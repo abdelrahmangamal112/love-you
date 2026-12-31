@@ -38,7 +38,7 @@ window.GALLERY_CONFIG = {
   letterTitle: "A letter for you",
   letterBody: `My dearest Rana,
 
-As 2026 ends and 2027 begins, I wanted to build a little world of our favorite memories together — from our quiet days to our engagement on 2026/10/05.
+As 2026 ends and 2027 begins, I wanted to build a little world of our favorite memories together — from the day we first met on October 12, 2019, to our engagement on August 6, 2026.
 
 Thank you for every laugh, every smile, and every moment you've made brighter just by being in my life. No matter where this new year takes us, my favorite place will always be right next to you.
 
