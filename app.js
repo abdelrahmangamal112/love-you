@@ -960,8 +960,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     }
   }
 
-  // Fast, smooth camera orbit drag (easy to look left/right at side photos on phone)
-  let camYaw = 0.45;
+  // Straight camera behind couple; swipe only pans look left or right (clamped)
+  let lookYaw = 0;
   let isDragging = false;
   let lastDragX = 0;
   renderer.domElement.addEventListener("pointerdown", (e) => {
@@ -972,7 +972,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
     if (!isDragging) return;
     const dx = e.clientX - lastDragX;
     lastDragX = e.clientX;
-    camYaw -= dx * 0.018;
+    lookYaw = THREE.MathUtils.clamp(lookYaw + dx * 0.008, -1.25, 1.25);
   });
   window.addEventListener("pointerup", () => (isDragging = false));
   window.addEventListener("pointercancel", () => (isDragging = false));
@@ -1075,15 +1075,19 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
     couple.position.y = jumpY;
 
-    // Smooth third-person camera follow with orbit yaw
-    const camDist = 5.4;
+    // Straight camera behind couple, panning look left/right only
     const camTargetPos = new THREE.Vector3(
-      couple.position.x + Math.sin(camYaw) * camDist,
+      couple.position.x * 0.6,
       2.35,
-      couple.position.z + Math.cos(camYaw) * camDist
+      couple.position.z + 5.4
     );
-    camera.position.lerp(camTargetPos, 0.12);
-    camera.lookAt(couple.position.x, 1.35, couple.position.z - 0.8);
+    camera.position.lerp(camTargetPos, 0.14);
+    const lookDist = 6.5;
+    camera.lookAt(
+      camera.position.x - Math.sin(lookYaw) * lookDist,
+      1.6,
+      camera.position.z - Math.cos(lookYaw) * lookDist
+    );
 
     // Candle flicker (only if still lit)
     candles.forEach((c) => {
