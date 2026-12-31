@@ -1001,10 +1001,19 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
     const mag = Math.hypot(moveX, moveZ);
     if (mag > 0.08) {
-
       const speed = 5.8 * dt;
-      const nx = moveX / Math.max(mag, 1);
-      const nz = moveZ / Math.max(mag, 1);
+      // Camera-relative movement: Forward always goes where the camera is looking!
+      const camFwd = new THREE.Vector3();
+      camera.getWorldDirection(camFwd);
+      camFwd.y = 0;
+      camFwd.normalize();
+      const camRight = new THREE.Vector3().crossVectors(camFwd, new THREE.Vector3(0, 1, 0)).normalize();
+
+      const wx = camFwd.x * (-moveZ) + camRight.x * moveX;
+      const wz = camFwd.z * (-moveZ) + camRight.z * moveX;
+      const wMag = Math.hypot(wx, wz) || 1;
+      const nx = wx / wMag;
+      const nz = wz / wMag;
       couple.position.x += nx * speed;
       couple.position.z += nz * speed;
 
