@@ -1309,13 +1309,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
       const prevX = couple.position.x - nx * speed;
       const prevZ = couple.position.z - nz * speed;
-      // Walkable bounds across Main Hallway, Left Room, Right Room, and Finale Room
-      if (Math.abs(couple.position.x) > 4.6) {
-        couple.position.x = THREE.MathUtils.clamp(couple.position.x, -15.2, 15.2);
-        couple.position.z = THREE.MathUtils.clamp(couple.position.z, -6.2, 4.2);
-      } else if (couple.position.z < -18) {
+      // Walkable bounds: check Finale Room FIRST so walking to x > 4.6 near the letter stays in Finale Room!
+      if (couple.position.z < -17.5) {
         couple.position.x = THREE.MathUtils.clamp(couple.position.x, -6.5, 6.5);
         couple.position.z = THREE.MathUtils.clamp(couple.position.z, -27.5, 16.5);
+      } else if (Math.abs(couple.position.x) > 4.6) {
+        couple.position.x = THREE.MathUtils.clamp(couple.position.x, -15.2, 15.2);
+        couple.position.z = THREE.MathUtils.clamp(couple.position.z, -6.2, 4.2);
       } else {
         const inArchway = couple.position.z >= -2.8 && couple.position.z <= 0.8;
         const maxW = inArchway ? 15.2 : 4.45;
