@@ -112,6 +112,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
+  controls.rotateSpeed = 1.25;
   controls.enablePan = false;
   controls.minDistance = 2.5;
   controls.maxDistance = 8.5;
